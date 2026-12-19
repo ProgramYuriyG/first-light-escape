@@ -327,6 +327,9 @@ h3.ph{font:400 22px var(--read);margin:22px 0 6px}
 .ovl{position:absolute;cursor:move;touch-action:none}
 .ovl img{display:block;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .scrap{pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}.scrap .hit{width:100%;height:100%;pointer-events:auto;cursor:grab}.scrap.lift{filter:drop-shadow(0 9px 12px rgba(0,0,0,.5))}.scrap.lift .hit{cursor:grabbing}.scrap .hit{transition:transform .22s cubic-bezier(.3,.7,.3,1)}.scrap.sel{filter:drop-shadow(0 0 2px rgba(255,190,90,.9)) drop-shadow(0 3px 4px rgba(0,0,0,.5))}#vstage.pencil .scrap .hit{cursor:inherit}
+.scrap.home{filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.42));transition:filter .25s}.scrap.home .hit{pointer-events:none;cursor:inherit}
+.cardlight{position:absolute;z-index:5;pointer-events:none;overflow:hidden;animation:cardhalo 1.6s ease-out both}@keyframes cardhalo{0%{box-shadow:0 0 0 rgba(255,196,96,0)}35%{box-shadow:0 0 34px rgba(255,196,96,.85)}100%{box-shadow:0 0 60px rgba(255,196,96,0)}}.cardlight i{position:absolute;inset:-20% -70%;background:linear-gradient(112deg,transparent 36%,rgba(255,186,74,.16) 42%,rgba(255,214,130,.72) 50%,rgba(255,186,74,.16) 58%,transparent 64%);transform:translateX(-60%);animation:cardlight 1.5s cubic-bezier(.4,0,.5,1) forwards}@keyframes cardlight{to{transform:translateX(60%)}}
+.calm .cardlight i{inset:0;background:rgba(255,200,100,.42);transform:none;opacity:0;animation:cardglow 1.5s ease-in-out}@keyframes cardglow{50%{opacity:.8}}
 #vdoc.scraps{box-shadow:none;filter:drop-shadow(0 14px 22px rgba(0,0,0,.75))}.paper.scraps>img{box-shadow:none;filter:brightness(.92) drop-shadow(-4px 7px 7px rgba(0,0,0,.55))}.paper.scraps:hover>img{box-shadow:none;filter:drop-shadow(-7px 14px 13px rgba(0,0,0,.55))}
 #viewer.leaving{background:transparent;transition:background .5s}#viewer.leaving #vstage{overflow:visible}#viewer.leaving .vtop,#viewer.leaving .vbar{opacity:0;transition:opacity .25s}
 #vclose.hit{background:var(--lamp);color:#20160a;transform:scale(1.18);transition:transform .15s}.titem.took{border-color:var(--lamp);box-shadow:0 0 14px rgba(255,200,110,.55)}
@@ -335,7 +338,7 @@ h3.ph{font:400 22px var(--read);margin:22px 0 6px}
 .glass .win{position:absolute;overflow:hidden;border-radius:10px;pointer-events:none}
 .glass .win img{position:absolute;max-width:none}
 #uv{position:absolute;inset:0;pointer-events:none;z-index:6}#uv .dim{position:absolute;inset:0}
-#uv .ink{position:absolute;font-family:var(--note);font-weight:300;color:#d9f6ff;text-shadow:0 0 6px #7fe3ff,0 0 16px #46b8ff;line-height:1.25;white-space:nowrap}
+#uv .ink{position:absolute;font-family:var(--note);font-weight:300;color:#d9f6ff;text-shadow:0 0 6px #7fe3ff,0 0 16px #46b8ff;line-height:1.25;white-space:nowrap}#uv .ink svg{filter:drop-shadow(0 0 2px #7fe3ff) drop-shadow(0 0 7px #46b8ff)}
 .vbar{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:9px 12px 13px}
 .vbar .tb{background:var(--panel2)}.vbar .tb:hover{background:#22303c}
 .vbar .sep{width:1px;height:26px;background:var(--line);margin:0 5px}
@@ -1218,7 +1221,7 @@ $("#rform").addEventListener("submit", e => {
   }
   const near = C.near[fnv(a)];
   if (near) return reply("Close", esc(near), true);
-  if (/^\d{4}$/.test(a) && fnv("SORTED" + [...a].sort().join("")) === C.sortedCode) return reply("Right numbers", "Those are the right numbers, but not in the right order. Follow the light, not the map.", true);
+  if (/^\d{4}$/.test(a) && fnv("SORTED" + [...a].sort().join("")) === C.sortedCode) return reply("Right numbers", "Those are the right numbers, but not in the right order. She did write the order down. Have you tried every light she left you?", true);
   S.wrong++; reply("Static", "I've been down her list twice, and that isn't on it. Check your work, or ask for a hint below.", true);
 });
 function drawChips(){
@@ -1253,10 +1256,11 @@ async function tuckAway(){ // cross off the paper in hand and let it shrink into
   await Promise.race([a.finished.catch(() => {}), wait(900)]); closeDoc(); a.cancel(); v.classList.remove("leaving"); t?.classList.add("took"); setTimeout(() => t?.classList.remove("took"), 500);
 }
 function D(){ return B.docs[V.id]; }
-/* The reading card lies in three pieces, none of them the right way up. Nothing helps them into place: no snap, no sound, no change of shadow. Only the page shows whether they sit right. */
+/* The reading card lies in three pieces, none of them the right way up. The right piece, the right way up, let go close to where it belongs, settles there for good.
+   A near twin in the wrong corner just stays loose: the game never says "wrong". */
 const scraps = () => {
-  if (S.scraps?.r) return S.scraps; const b = $("#vstage"), room = (b.clientWidth / b.clientHeight * 17 / .94 - 11) / 2; // beside the paper if there is room, else on it
-  return S.scraps = {p:room > 5.4 ? [[-4.9, 10.6], [11.9, 1.6], [12.2, 8.2]] : [[.3, 11.3], [6.4, .2], [5.2, 8.8]], r:[2, 1, 3], z:[0, 1, 2]};
+  if (S.scraps?.r) { S.scraps.on ||= [0, 0, 0]; return S.scraps; } const b = $("#vstage"), room = (b.clientWidth / b.clientHeight * 17 / .94 - 11) / 2; // beside the paper if there is room, else on it
+  return S.scraps = {p:room > 5.4 ? [[-4.9, 10.6], [11.9, 1.6], [12.2, 8.2]] : [[.3, 11.3], [6.4, .2], [5.2, 8.8]], r:[2, 1, 3], z:[0, 1, 2], on:[0, 0, 0]};
 };
 const scrapCss = i => { const s = scraps(); return `left:${s.p[i][0] * PPI}px;top:${s.p[i][1] * PPI}px;z-index:${1 + s.z.indexOf(i)}`; };
 function moveScrap(i, x, y){
@@ -1264,11 +1268,28 @@ function moveScrap(i, x, y){
   const n = $("#scrap" + i); n.style.left = scraps().p[i][0] * PPI + "px"; n.style.top = scraps().p[i][1] * PPI + "px";
 }
 function liftScrap(i){ const s = scraps(); s.z = [...s.z.filter(k => k !== i), i]; V.scrap = i; for (const k of [0, 1, 2]) { $("#scrap" + k).style.zIndex = 1 + s.z.indexOf(k); $("#scrap" + k).classList.toggle("sel", k === i); } }
+const cardWhole = () => scraps().on.every(Boolean);
+function fitsHome(i, near = Math.max(.42, Math.min(.75, 22 / (PPI * V.s)))){ // an inch on the paper covers more or less of the screen, so a fingertip gets a little more room when the page is small
+  const s = scraps(), h = B.docs.grille.scraps[i].home; return !s.on[i] && s.r[i] % 4 === 0 && Math.hypot(s.p[i][0] - h[0], s.p[i][1] - h[1]) < near;
+}
+function pinScrap(i){ const s = scraps(); s.p[i] = [...B.docs.grille.scraps[i].home]; s.on[i] = 1; s.z = [...s.z.filter(k => s.on[k]), ...s.z.filter(k => !s.on[k])]; if (V.scrap === i) V.scrap = null; }
+function settleScrap(i){
+  if (V.id !== "news" || !V.grilleOn || !fitsHome(i)) return; const n = $("#scrap" + i), [x, y] = scraps().p[i]; pinScrap(i); const [hx, hy] = scraps().p[i], whole = cardWhole(), ms = calm() ? 110 : 230;
+  for (const k of [0, 1, 2]) $("#scrap" + k).style.zIndex = 1 + scraps().z.indexOf(k);
+  moveScrap(i, hx, hy); n.classList.remove("sel", "lift"); n.classList.add("home");
+  n.animate([{transform:`translate(${(x - hx) * PPI}px,${(y - hy) * PPI}px) scale(1.025)`}, {transform:"translate(0,0) scale(1.012)", offset:.68, easing:"ease-in"}, {transform:"none"}], {duration:ms, easing:"cubic-bezier(.2,.75,.3,1)"});
+  setTimeout(() => SFX.settle(), ms * .55); navigator.vibrate?.(whole ? [14, 60, 22] : 14); save();
+  setTimeout(() => { LENS.fresh = false; if (V.lens) lensDraw(); if (whole && V.id === "news" && V.grilleOn) wholeCard(); }, ms + 40);
+}
+function wholeCard(){ // the last piece is down: lamplight crosses the mended card once
+  buildVbar(); SFX.mended(); toast("The card is whole.", 2600); const g = B.docs.grille.scraps[2], n = el(`<div class="cardlight" aria-hidden="true" style="left:${g.home[0] * PPI}px;top:${g.home[1] * PPI}px;width:${g.w * PPI}px;height:${g.h * PPI}px"><i></i></div>`);
+  $("#vdoc").appendChild(n); setTimeout(() => n.remove(), 1700);
+}
 function turnScrap(way = 1){ // a quarter turn for the piece last touched
-  const s = scraps(), i = V.scrap ?? s.z[2]; if (V.scrap !== i) liftScrap(i); s.r[i] += way; $(`#scrap${i} .hit`).style.transform = `rotate(${s.r[i] * 90}deg)`; SFX.paper(); save(); setTimeout(() => { LENS.fresh = false; if (V.lens) lensDraw(); }, 240);
+  if (cardWhole()) return; const s = scraps(), i = V.scrap ?? s.z[2]; if (V.scrap !== i) liftScrap(i); s.r[i] += way; $(`#scrap${i} .hit`).style.transform = `rotate(${s.r[i] * 90}deg)`; SFX.paper(); save(); setTimeout(() => { LENS.fresh = false; if (V.lens) lensDraw(); if (V.drag?.i !== i) settleScrap(i); }, 240);
 }
 function gatherScraps(){ // a smaller window than last time must not leave a piece out of reach
-  const b = $("#vstage"), room = Math.max(0, (b.clientWidth / b.clientHeight * 17 / .94 - 11) / 2); scraps().p.forEach((q, i) => { const g = B.docs.grille.scraps[i]; q[0] = Math.max(-room - g.w / 2 + 1, Math.min(11 + room - g.w / 2 - 1, q[0])); });
+  const b = $("#vstage"), room = Math.max(0, (b.clientWidth / b.clientHeight * 17 / .94 - 11) / 2); scraps().p.forEach((q, i) => { const g = B.docs.grille.scraps[i]; if (fitsHome(i, .42)) pinScrap(i); /* a save from before the pieces settled */ if (scraps().on[i]) return; q[0] = Math.max(-room - g.w / 2 + 1, Math.min(11 + room - g.w / 2 - 1, q[0])); });
 }
 /* The red glass can be held over any paper. Where it was last held is remembered for each. */
 const glassAt = () => S.glass?.[V.id] || (V.id === "pano" ? {x:1, y:4.5} : {x:(D().w - B.docs.viewer.w) / 2, y:(D().h - B.docs.viewer.h) / 2});
@@ -1280,7 +1301,7 @@ function renderDoc(){
   let h = `<img class="pg" src="${d.pages[V.page]}" alt="${esc(itemTitle(V.id))}, page ${V.page + 1}">`;
   h += `<svg id="marks" viewBox="0 0 ${W} ${H}"></svg>`;
   if (V.id === "news" && V.grilleOn && B.docs.grille) gatherScraps();
-  if (V.id === "news" && V.grilleOn && B.docs.grille) h += B.docs.grille.scraps.map((g, i) => `<div class="ovl scrap ${V.scrap === i ? "sel" : ""}" id="scrap${i}" data-i="${i}" style="${scrapCss(i)};width:${g.w * PPI}px;height:${g.h * PPI}px"><div class="hit" style="clip-path:${g.clip};transform:rotate(${scraps().r[i] * 90}deg)"><img src="${g.src}" alt="Torn piece ${i + 1} of the card"></div></div>`).join("");
+  if (V.id === "news" && V.grilleOn && B.docs.grille) h += B.docs.grille.scraps.map((g, i) => `<div class="ovl scrap ${V.scrap === i ? "sel" : ""} ${scraps().on[i] ? "home" : ""}" id="scrap${i}" data-i="${i}" style="${scrapCss(i)};width:${g.w * PPI}px;height:${g.h * PPI}px"><div class="hit" style="clip-path:${g.clip};transform:rotate(${scraps().r[i] * 90}deg)"><img src="${g.src}" alt="Torn piece ${i + 1} of the card"></div></div>`).join("");
   if (V.glassOn && canGlass()) {
     const g = B.docs.viewer, p = glassAt(), wn = g.window;
     h += `<div class="ovl glass" id="glass" style="left:${p.x * PPI}px;top:${p.y * PPI}px;width:${g.w * PPI}px;height:${g.h * PPI}px">
@@ -1331,7 +1352,7 @@ function buildVbar(){
   h += `<button class="tb ${V.lens ? "on" : ""}" id="vlens" aria-pressed="${V.lens}">${GL} Magnifying glass</button>`;
   h += `<button class="tb ${V.tool === "pencil" ? "on" : ""}" id="vpencil">✎ Pencil</button>`;
   if (V.tool === "pencil") h += `<span class="pens" role="group" aria-label="Pencil colour">${PEN.c.map((c, i) => `<button class="sw ${S.pen.c === i ? "on" : ""}" data-c="${i}" style="background:${c}" aria-label="${PEN.cn[i]}" title="${PEN.cn[i]}" aria-pressed="${S.pen.c === i}"></button>`).join("")}</span><span class="pens" role="group" aria-label="Line thickness" style="color:${PEN.c[S.pen.c]}">${PEN.w.map((w, i) => `<button class="pw ${S.pen.w === i ? "on" : ""}" data-w="${i}" aria-label="${PEN.wn[i]} line" title="${PEN.wn[i]} line" aria-pressed="${S.pen.w === i}"><i style="height:${w}px"></i></button>`).join("")}</span><button class="tb" id="vundo" ${S.marks[pkey()]?.length ? "" : "disabled"}>Undo</button><button class="tb" id="verase" ${S.marks[pkey()]?.length ? "" : "disabled"}>Erase page</button>`;
-  if (V.id === "news" && has("grille")) h += `<span class="sep"></span><button class="tb ${V.grilleOn ? "on" : ""}" id="vgrille">▦ Torn card</button>${V.grilleOn ? `<button class="tb" id="vturn">↻ Turn piece</button>` : ""}`;
+  if (V.id === "news" && has("grille")) h += `<span class="sep"></span><button class="tb ${V.grilleOn ? "on" : ""}" id="vgrille">▦ Torn card</button>${V.grilleOn && !cardWhole() ? `<button class="tb" id="vturn">↻ Turn piece</button>` : ""}`;
   if (canGlass()) h += `<span class="sep"></span><button class="tb ${V.glassOn ? "on" : ""}" id="vglass">◩ Sunrise Glass</button>`;
   if (B._s2) h += `<span class="sep"></span><button class="tb ${V.tool === "uv" ? "on" : ""}" id="vuv" style="${V.tool === "uv" ? "" : "color:#c9b6ff;border-color:#5b4a99"}">◉ UV lamp</button>`;
   h += `<span class="sep"></span><button class="tb" id="vzo" aria-label="Zoom out">−</button><button class="tb" id="vfit">Fit</button><button class="tb" id="vzi" aria-label="Zoom in">+</button>`;
@@ -1344,7 +1365,7 @@ function buildVbar(){
   on("vpencil", () => { V.tool = V.tool === "pencil" ? null : "pencil"; setTool(); if (V.tool) pencilTip(); }); on("vundo", undoMark);
   on("verase", () => { delete S.marks[pkey()]; save(); drawMarks(); buildVbar(); });
   $$(".sw").forEach(b => b.onclick = () => { S.pen.c = +b.dataset.c; save(); setTool(); }); $$(".pw").forEach(b => b.onclick = () => { S.pen.w = +b.dataset.w; save(); setTool(); });
-  on("vgrille", () => { V.grilleOn = !V.grilleOn; V.scrap = null; if (V.grilleOn && V.tool === "pencil") V.tool = null; SFX.paper(); renderDoc(); setTool(); buildVbar(); if (V.grilleOn && !S.tip_scrap) { S.tip_scrap = 1; save(); toast(matchMedia("(pointer:coarse)").matches ? "Drag the pieces. <b>Double-tap</b> one to turn it. Zoom in for fine work." : "Drag the pieces. <b>Double-click</b> or press <b>R</b> to turn one. The <b>arrow keys</b> nudge it.", 6500); } });
+  on("vgrille", () => { V.grilleOn = !V.grilleOn; V.scrap = null; if (V.grilleOn && V.tool === "pencil") V.tool = null; SFX.paper(); renderDoc(); setTool(); buildVbar(); if (V.grilleOn && !S.tip_scrap && !cardWhole()) { S.tip_scrap = 1; save(); toast(matchMedia("(pointer:coarse)").matches ? "Drag the pieces. <b>Double-tap</b> one to turn it. When one is right, it settles into place." : "Drag the pieces. <b>Double-click</b> or press <b>R</b> to turn one. When one is right, it settles into place.", 6500); } });
   on("vturn", () => turnScrap());
   on("vglass", () => { V.glassOn = !V.glassOn; V.glassDoc = V.id; if (V.glassOn && V.tool === "pencil") V.tool = null; renderDoc(); setTool(); if (V.glassOn) toast("Drag the glass to move it.", 2600); });
   on("vuv", () => { V.tool = V.tool === "uv" ? null : "uv"; setTool(); if (V.tool === "uv") toast("The lamp hums. Move it over the page."); });
@@ -1389,6 +1410,7 @@ stg.addEventListener("pointerdown", e => {
   try { stg.setPointerCapture(e.pointerId); } catch(x) {}
   V.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
   if (V.ptrs.size === 2) { V.drag?.live?.remove(); V.drag = {type:"pinch"}; return; }
+  if (V.tool === "uv" && e.pointerType === "touch") { V.drag = {type:"uv"}; uvTo(e); return; } // a finger carries the lamp; two fingers move the paper
   if (V.tool === "pencil" && e.button !== 1 && !V.space) { // the pencil always writes, whatever lies under it
     const p = toDoc(e), o = [PEN.c[S.pen.c], [+p[0].toFixed(3), +p[1].toFixed(3)], +(PEN.w[S.pen.w] / V.fit).toFixed(2), PEN.o[S.pen.w]];
     $("#marks").insertAdjacentHTML("beforeend", inkHTML(o)); V.drag = {type:"draw", by:e.pointerType, o, live:$("#marks").lastElementChild}; SFX.pencil(); lensTo(e); return;
@@ -1401,10 +1423,11 @@ stg.addEventListener("pointerdown", e => {
   if (V.lens && e.pointerType === "touch") { lensTo(e); V.drag = {type:"lens"}; return; }
   V.drag = {type:"pan", x:e.clientX, y:e.clientY, vx:V.x, vy:V.y}; stg.classList.add("panning");
 });
+const uvTo = e => { const up = e.pointerType === "touch" ? 64 : 0, p = toDoc({clientX:e.clientX, clientY:e.clientY - up}); V.uvx = p[0]; V.uvy = p[1]; paintUV(); }; // held a little above a fingertip, so the finger doesn't hide it
 const lensTo = e => { if (!V.lens) return; const q = stg.getBoundingClientRect(); LENS.x = e.clientX - q.left; LENS.y = e.clientY - q.top; LENS.touch = e.pointerType === "touch"; lensDraw(); };
 stg.addEventListener("pointermove", e => {
   lensTo(e);
-  if (V.tool === "uv") { const p = toDoc(e); V.uvx = p[0]; V.uvy = p[1]; paintUV(); }
+  if (V.tool === "uv" && V.drag?.type !== "pinch") uvTo(e);
   if (!V.ptrs.has(e.pointerId)) return;
   if (e.pointerType === "mouse" && !e.buttons) return endPtr(e); // the button came up somewhere we couldn't see
   const prev = V.ptrs.get(e.pointerId); V.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
@@ -1428,11 +1451,12 @@ stg.addEventListener("pointermove", e => {
 function endPtr(e){
   V.ptrs.delete(e.pointerId); const dr = V.drag; stg.classList.remove("panning"); $(".scrap.lift")?.classList.remove("lift");
   if (dr?.type === "draw") { const [, p] = dr.o, d = D(); if (d && p.some((v, i) => !(i % 2) && v >= 0 && v <= d.w && p[i + 1] >= 0 && p[i + 1] <= d.h)) { (S.marks[pkey()] ||= []).push(dr.o); if (S.marks[pkey()].length === 1) buildVbar(); } else dr.live.remove(); }
+  if (dr?.type === "scrap") settleScrap(dr.i);
   if (dr && dr.type !== "pan") save();
   if (V.ptrs.size === 0 || dr?.type === "draw") V.drag = null;
 }
 stg.addEventListener("pointerup", endPtr); stg.addEventListener("pointercancel", endPtr); stg.addEventListener("lostpointercapture", e => { if (V.ptrs.has(e.pointerId)) endPtr(e); });
-stg.addEventListener("pointerleave", () => { if (V.tool === "uv") { V.uvx = -99; paintUV(); } });
+stg.addEventListener("pointerleave", e => { if (V.tool === "uv" && e.pointerType !== "touch") { V.uvx = -99; paintUV(); } });
 addEventListener("keyup", e => { if (e.key === " " && V.space) { V.space = false; if (V.id) setTool(); } });
 addEventListener("blur", () => { if (V.space) { V.space = false; if (V.id) setTool(); } });
 addEventListener("keydown", e => {
@@ -1444,7 +1468,7 @@ addEventListener("keydown", e => {
   if ((e.key === "n" || e.key === "N") && $("#look").classList.contains("hidden")) { e.preventDefault(); return newPad(); }
   if (!V.id) return;
   if (V.id === "news" && V.grilleOn && V.scrap != null && /^Arrow/.test(e.key)) { // one screen pixel at a time, ten with Shift
-    e.preventDefault(); const k = (e.shiftKey ? 10 : 1) / (PPI * V.s), q = scraps().p[V.scrap]; moveScrap(V.scrap, q[0] + k * ((e.key === "ArrowRight") - (e.key === "ArrowLeft")), q[1] + k * ((e.key === "ArrowDown") - (e.key === "ArrowUp"))); save(); return;
+    e.preventDefault(); const k = (e.shiftKey ? 10 : 1) / (PPI * V.s), q = scraps().p[V.scrap]; moveScrap(V.scrap, q[0] + k * ((e.key === "ArrowRight") - (e.key === "ArrowLeft")), q[1] + k * ((e.key === "ArrowDown") - (e.key === "ArrowUp"))); save(); settleScrap(V.scrap); return;
   }
   if (V.id === "news" && V.grilleOn && /^r$/i.test(e.key)) { e.preventDefault(); return turnScrap(e.shiftKey ? -1 : 1); }
   if (e.key === "ArrowRight") turn(1); else if (e.key === "ArrowLeft") turn(-1);
@@ -1494,6 +1518,8 @@ const SFX = {
   bell(){ [1, 2.76, 5.4].forEach((k, i) => tone(523 * k, [2.6, 1.3, .6][i], [.085, .030, .012][i])); },
   lamp(){ noise(.07, 3000, 1, .16); noise(.9, 500, .7, .16, "lowpass", 160, .08, .12); tone(58, 1.5, .18, "sine", .05, 42); },
   wax(){ noise(.035, 2600, 1.5, .34); noise(.05, 1300, 1, .26, "bandpass", null, .05); tone(210, .09, .12, "triangle", .02, 90); },
+  settle(){ noise(.05, 900, .8, .20, "lowpass"); noise(.07, 3000, .8, .09, "bandpass", 1500); tone(128, .10, .10, "sine", 0, 74); },
+  mended(){ noise(.5, 3600, .6, .03, "bandpass", 5200, 0, .12); [440, 660, 880].forEach((f, i) => tone(f, 1.5, .03, "sine", .05 + i * .11)); },
   slip(){ noise(.05, 3400, .9, .09, "bandpass", 4600); noise(.02, 6200, 2, .04, "bandpass", null, .03); },
   pencil(){ noise(.06, 4200, 1.4, .07, "bandpass", 5200); noise(.05, 3600, 1.4, .05, "bandpass", null, .06); },
   unband(){ for (let i = 0; i < 6; i++) noise(.025, 4200, 1.6, .10, "bandpass", null, i * .045); noise(.55, 2100, .7, .15, "bandpass", 4200, .32); noise(.22, 5000, .9, .06, "bandpass", null, .5); },
